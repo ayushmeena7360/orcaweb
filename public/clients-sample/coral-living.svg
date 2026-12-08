@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 80" width="215" height="80">
+<g fill="#f2545b"><circle cx="34" cy="40" r="22" opacity=".18"/><path d="M34 60V36m0 8-10-10m10 4 9-12m-9 22 12-6" stroke="#f2545b" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="24" cy="33" r="4"/><circle cx="43" cy="25" r="4"/><circle cx="46" cy="38" r="4"/></g>
+<text x="70" y="48" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="300" fill="#3b1f2b">coral<tspan font-weight="800">living</tspan></text>
+</svg>

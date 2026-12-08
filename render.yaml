@@ -1,0 +1,47 @@
+# Render Blueprint: Render → New → Blueprint → pick this repository.
+# Secrets are never stored here: Render asks for every `sync: false` value when the blueprint is
+# created (and they can be changed later under the service's Environment tab).
+services:
+  - type: web
+    name: orcaweb
+    runtime: node
+    # free works for a preview, but its disk is wiped on every deploy/restart (admin data: client
+    # list, uploaded logos, settings, enquiries) and it sleeps when idle. For the live site use
+    # "starter" and uncomment the disk below.
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_TO_EMAIL
+        sync: false
+      - key: CONTACT_FROM_EMAIL
+        sync: false
+      - key: CONTACT_WEBHOOK_URL
+        sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
+      - key: BING_SITE_VERIFICATION
+        sync: false
+      # with a persistent disk (paid plans), keep the admin data on it:
+      # - key: ORCA_DATA_DIR
+      #   value: /var/data
+    # disk:
+    #   name: orcaweb-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
