@@ -117,9 +117,15 @@ export function AnimationController() {
       ScrollTrigger.refresh();
     };
 
+    // Wait for fonts so split-text line breaks are measured on the final typeface — but cap the
+    // wait at 800ms so a slow web-font download can't keep the page hidden. Split text reverts to
+    // normal layout once revealed, so any line breaks measured early still reflow to the real font.
     let cancelled = false;
     const raf = requestAnimationFrame(() => {
-      document.fonts.ready.then(() => !cancelled && run());
+      Promise.race([
+        document.fonts.ready,
+        new Promise<void>((resolve) => setTimeout(resolve, 800)),
+      ]).then(() => !cancelled && run());
     });
 
     return () => {

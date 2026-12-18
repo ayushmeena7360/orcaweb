@@ -19,17 +19,28 @@ export function Nav({ postSlugs = [], email, phone, showClients = false }: { pos
   const panel = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
 
-  // transparent over the hero → solid dark after scrolling; hides on fast scroll down
+  // transparent over the hero → solid dark after scrolling; hides on scroll down, shows on scroll up.
+  // Read in a rAF and only change `hidden` on a clear move in one direction (hysteresis), so small
+  // scroll jitter can't flip it back and forth — that flip-flop is what made the bar flicker.
   useEffect(() => {
     let last = window.scrollY;
-    const onScroll = () => {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
       const y = window.scrollY;
       setScrolled(y > 40);
-      setHidden(y > 400 && y > last + 4);
-      if (y < last - 4) setHidden(false);
+      const dy = y - last;
+      if (Math.abs(dy) < 8) return; // ignore jitter; keep the current state and don't advance `last`
+      if (dy > 0 && y > 400) setHidden(true); // scrolling down, past the hero → hide
+      else if (dy < 0) setHidden(false); // scrolling up → show
       last = y;
     };
-    onScroll();
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);

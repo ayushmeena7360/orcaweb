@@ -44,9 +44,10 @@ export const viewport: Viewport = {
 };
 
 // Adds .js-anim before first paint only when motion is allowed, so reveal targets never
-// flash. Failsafe: if the animation controller hasn't booted in 3s, show everything.
+// flash. Failsafe: if the animation controller hasn't booted in 1.5s, show everything, so a
+// slow bundle or font load can never leave the page blank for long.
 // .no-intro skips the dive-in splash after the first full page load of a visit.
-const bootScript = `(function(){try{var d=document.documentElement;if(sessionStorage.getItem('orca-intro'))d.classList.add('no-intro');else sessionStorage.setItem('orca-intro','1');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-anim');setTimeout(function(){if(!window.__orcaAnim)d.classList.remove('js-anim')},3000)}}catch(e){}})();`;
+const bootScript = `(function(){try{var d=document.documentElement;if(sessionStorage.getItem('orca-intro'))d.classList.add('no-intro');else sessionStorage.setItem('orca-intro','1');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('js-anim');setTimeout(function(){if(!window.__orcaAnim)d.classList.remove('js-anim')},1500)}}catch(e){}})();`;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { contact, site: siteSettings } = await getSettings();
