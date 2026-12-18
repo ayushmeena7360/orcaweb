@@ -45,12 +45,18 @@ export function ProcessJourney({ steps }: { steps: Step[] }) {
   }, []);
 
   return (
-    <div ref={root} className="grid gap-8 lg:grid-cols-2 lg:gap-20">
+    <div ref={root} className="relative grid gap-8 lg:grid-cols-2 lg:gap-20">
       <div className="sticky top-[calc(var(--nav-h)+1rem)] hidden h-[min(42rem,calc(100svh-var(--nav-h)-2rem))] self-start lg:block">
         <div aria-hidden className="absolute inset-[15%] rounded-full bg-marine/30 blur-[90px]" />
         <LazyScene variant="process" scatterRef={scatter} className="absolute inset-0" />
       </div>
-      <ol data-steps className="relative space-y-4 pl-8 md:space-y-6 md:pl-14">
+      {/* Below lg there is no side column, so the helix rides behind the steps as a faint,
+          non-interactive backdrop — the effect returns without sitting on top of the text. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 lg:hidden">
+        <div className="absolute inset-[18%] rounded-full bg-marine/30 blur-[80px]" />
+        <LazyScene variant="process" scatterRef={scatter} className="absolute inset-0 opacity-40" />
+      </div>
+      <ol data-steps className="relative z-10 space-y-4 pl-8 md:space-y-6 md:pl-14">
         <span aria-hidden className="absolute bottom-0 left-3 top-0 w-px bg-white/10 md:left-5" />
         <span
           aria-hidden

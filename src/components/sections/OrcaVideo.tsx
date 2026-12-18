@@ -106,12 +106,16 @@ export function OrcaVideo() {
     const v = vid.current;
     if (!el || !v) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Touch devices have no hover pointer, so the shader adds nothing — and its per-frame video
+    // upload + draw is what makes the orca stutter as it swims down on phones. Skip it there and
+    // let the plain <video> play, which follows the scroll smoothly.
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
     let raf = 0;
     let playing = false;
 
     /* ---- hover shader (optional: without it the <video> shows as is) ---- */
     const cv = cvs.current;
-    const gl = !still && cv ? cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false }) : null;
+    const gl = !still && !coarse && cv ? cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false }) : null;
     let prog: WebGLProgram | null = null;
     let tex: WebGLTexture | null = null;
     let buf: WebGLBuffer | null = null;

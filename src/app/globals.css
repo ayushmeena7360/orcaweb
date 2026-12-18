@@ -616,8 +616,8 @@ html:has([data-admin-shell]:not([style*="display: none"])) .orca-intro { display
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  opacity: 0.72;
-  filter: grayscale(1);
+  opacity: 1;
+  filter: none;
   transition: opacity 0.5s, filter 0.5s, transform 0.6s var(--ease-expo);
 }
 /* sonar ping around the card on hover */

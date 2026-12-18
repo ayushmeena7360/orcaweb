@@ -15,6 +15,7 @@ import { ServiceStage } from "./ServiceStage";
 export function ServicesShowcase({ services }: { services: Service[] }) {
   const [active, setActive] = useState(0);
   const list = useRef<HTMLOListElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const items = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-service]") ?? []);
@@ -29,11 +30,30 @@ export function ServicesShowcase({ services }: { services: Service[] }) {
         onLeaveBack: () => i === 0 && setActive(i),
       }),
     );
-    return () => sts.forEach((s) => s.kill());
+    // mobile/tablet: a thin bar that shows how far through the list you have scrolled
+    const progress = list.current
+      ? ScrollTrigger.create({
+          trigger: list.current,
+          start: "top 78%",
+          end: "bottom 65%",
+          onUpdate: (s) => bar.current && (bar.current.style.transform = `scaleX(${s.progress.toFixed(3)})`),
+        })
+      : null;
+    return () => {
+      sts.forEach((s) => s.kill());
+      progress?.kill();
+    };
   }, []);
 
   return (
     <div data-morph-zone="services" className="relative lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+      {/* mobile/tablet scroll-progress for the services list */}
+      <div
+        aria-hidden
+        className="sticky top-[calc(var(--nav-h)+0.4rem)] z-20 mb-5 h-[3px] overflow-hidden rounded-full bg-white/10 lg:hidden"
+      >
+        <div ref={bar} className="h-full origin-left bg-gradient-to-r from-biolume to-sea shadow-[0_0_10px_#22d3ee]" style={{ transform: "scaleX(0)" }} />
+      </div>
       <div className="sticky top-[calc(var(--nav-h)+1rem)] hidden h-[calc(100svh-var(--nav-h)-2rem)] self-start lg:block">
         <ServiceStage service={services[active]} n={active + 1} total={services.length} className="h-full" />
       </div>
